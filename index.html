@@ -1,19 +1,1196 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <script>
-      const redirectUrl = "https://0bf6f081-0e9c-4610-ac62-aab2cf8452f0.claudeusercontent.com/v1/design/projects/0bf6f081-0e9c-4610-ac62-aab2cf8452f0/serve/Old%20vs%20New%20Tax%20Regime.html?t=826dd4e82936af6b1840750d6d914a7dfc95641431e5002f4732ee997e258fc3.63b73f78-69f8-42b0-ae6c-dfb6b0c48623.5528359e-d761-4d4c-8e35-b9297d176a61.1776543713";
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Old vs. New Income Tax Regime — A Comparative Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+(() => {
+  const DESIGN_W_DEFAULT = 1920;
+  const DESIGN_H_DEFAULT = 1080;
+  const STORAGE_PREFIX = 'deck-stage:slide:';
+  const OVERLAY_HIDE_MS = 1800;
+  const VALIDATE_ATTR = 'no_overflowing_text,no_overlapping_text,slide_sized_text';
+  const pad2 = (n) => String(n).padStart(2, '0');
 
-      // Keep both redirect methods but source URL from one variable.
-      const metaRefresh = document.createElement("meta");
-      metaRefresh.httpEquiv = "refresh";
-      metaRefresh.content = `0; url=${redirectUrl}`;
-      document.head.appendChild(metaRefresh);
+  const stylesheet = `
+    :host {
+      position: fixed; inset: 0; display: block; background: #000;
+      color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+    .stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .canvas {
+      position: relative; transform-origin: center center; flex-shrink: 0;
+      background: #fff; will-change: transform;
+    }
+    ::slotted(*) {
+      position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+      box-sizing: border-box !important; overflow: hidden; opacity: 0; pointer-events: none; visibility: hidden;
+    }
+    ::slotted([data-deck-active]) { opacity: 1; pointer-events: auto; visibility: visible; }
+    .tapzones { position: fixed; inset: 0; display: flex; z-index: 2147482000; pointer-events: none; }
+    .tapzone { flex: 1; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+    @media (hover: hover) and (pointer: fine) { .tapzones { display: none; } }
+    .overlay {
+      position: fixed; left: 50%; bottom: 22px;
+      transform: translate(-50%, 6px) scale(0.92); filter: blur(6px);
+      display: flex; align-items: center; gap: 4px; padding: 4px;
+      background: #000; color: #fff; border-radius: 999px;
+      font-size: 12px; font-feature-settings: "tnum" 1; letter-spacing: 0.01em;
+      opacity: 0; pointer-events: none;
+      transition: opacity 260ms ease, transform 260ms cubic-bezier(.2,.8,.2,1), filter 260ms ease;
+      transform-origin: center bottom; z-index: 2147483000; user-select: none;
+    }
+    .overlay[data-visible] {
+      opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); filter: blur(0);
+    }
+    .btn {
+      appearance: none; -webkit-appearance: none; background: transparent; border: 0; margin: 0; padding: 0;
+      color: inherit; font: inherit; cursor: default; display: inline-flex; align-items: center; justify-content: center;
+      height: 28px; min-width: 28px; border-radius: 999px; color: rgba(255,255,255,0.72);
+      transition: background 140ms ease, color 140ms ease; -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn:active { background: rgba(255,255,255,0.18); }
+    .btn:focus, .btn:focus-visible { outline: none; }
+    .btn::-moz-focus-inner { border: 0; }
+    .btn svg { width: 14px; height: 14px; display: block; }
+    .btn.reset {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.02em; padding: 0 10px 0 12px; gap: 6px;
+      color: rgba(255,255,255,0.72);
+    }
+    .btn.reset .kbd {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 16px; height: 16px; padding: 0 4px;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 10px; line-height: 1; color: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.12); border-radius: 4px;
+    }
+    .count {
+      font-variant-numeric: tabular-nums; color: #fff; font-weight: 500;
+      padding: 0 8px; min-width: 42px; text-align: center; font-size: 12px;
+    }
+    .count .sep { color: rgba(255,255,255,0.45); margin: 0 3px; font-weight: 400; }
+    .count .total { color: rgba(255,255,255,0.55); }
+    .divider { width: 1px; height: 14px; background: rgba(255,255,255,0.18); margin: 0 2px; }
+    @media print {
+      :host { position: static; inset: auto; background: none; overflow: visible; color: inherit; }
+      .stage { position: static; display: block; }
+      .canvas { transform: none !important; width: auto !important; height: auto !important; background: none; will-change: auto; }
+      ::slotted(*) {
+        position: relative !important; inset: auto !important;
+        width: var(--deck-design-w) !important; height: var(--deck-design-h) !important;
+        box-sizing: border-box !important; opacity: 1 !important; visibility: visible !important;
+        pointer-events: auto; break-after: page; page-break-after: always; break-inside: avoid; overflow: hidden;
+      }
+      ::slotted(*:last-child) { break-after: auto; page-break-after: auto; }
+      .overlay, .tapzones { display: none !important; }
+    }
+  `;
 
-      window.location.replace(redirectUrl);
-    </script>
-    <title>Redirecting…</title>
-  </head>
-  <body></body>
+  class DeckStage extends HTMLElement {
+    static get observedAttributes() { return ['width', 'height', 'noscale']; }
+    constructor() {
+      super();
+      this._root = this.attachShadow({ mode: 'open' });
+      this._index = 0; this._slides = []; this._notes = []; this._hideTimer = null; this._mouseIdleTimer = null;
+      this._storageKey = STORAGE_PREFIX + (location.pathname || '/');
+      this._onKey = this._onKey.bind(this); this._onResize = this._onResize.bind(this);
+      this._onSlotChange = this._onSlotChange.bind(this); this._onMouseMove = this._onMouseMove.bind(this);
+      this._onTapBack = this._onTapBack.bind(this); this._onTapForward = this._onTapForward.bind(this);
+    }
+    get designWidth() { return parseInt(this.getAttribute('width'), 10) || DESIGN_W_DEFAULT; }
+    get designHeight() { return parseInt(this.getAttribute('height'), 10) || DESIGN_H_DEFAULT; }
+    connectedCallback() {
+      this._render(); this._loadNotes(); this._syncPrintPageRule();
+      window.addEventListener('keydown', this._onKey);
+      window.addEventListener('resize', this._onResize);
+      window.addEventListener('mousemove', this._onMouseMove, { passive: true });
+    }
+    disconnectedCallback() {
+      window.removeEventListener('keydown', this._onKey);
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('mousemove', this._onMouseMove);
+      if (this._hideTimer) clearTimeout(this._hideTimer);
+      if (this._mouseIdleTimer) clearTimeout(this._mouseIdleTimer);
+    }
+    attributeChangedCallback() {
+      if (this._canvas) {
+        this._canvas.style.width = this.designWidth + 'px';
+        this._canvas.style.height = this.designHeight + 'px';
+        this._canvas.style.setProperty('--deck-design-w', this.designWidth + 'px');
+        this._canvas.style.setProperty('--deck-design-h', this.designHeight + 'px');
+        this._fit();
+        this._syncPrintPageRule();
+      }
+    }
+    _render() {
+      const style = document.createElement('style'); style.textContent = stylesheet;
+      const stage = document.createElement('div'); stage.className = 'stage';
+      const canvas = document.createElement('div'); canvas.className = 'canvas';
+      canvas.style.width = this.designWidth + 'px'; canvas.style.height = this.designHeight + 'px';
+      canvas.style.setProperty('--deck-design-w', this.designWidth + 'px');
+      canvas.style.setProperty('--deck-design-h', this.designHeight + 'px');
+      const slot = document.createElement('slot');
+      slot.addEventListener('slotchange', this._onSlotChange);
+      canvas.appendChild(slot); stage.appendChild(canvas);
+      const tapzones = document.createElement('div'); tapzones.className = 'tapzones'; tapzones.setAttribute('aria-hidden','true');
+      const tzBack = document.createElement('div'); tzBack.className = 'tapzone tapzone--back';
+      const tzMid = document.createElement('div'); tzMid.className = 'tapzone tapzone--mid'; tzMid.style.pointerEvents = 'none';
+      const tzFwd = document.createElement('div'); tzFwd.className = 'tapzone tapzone--fwd';
+      tzBack.addEventListener('click', this._onTapBack); tzFwd.addEventListener('click', this._onTapForward);
+      tapzones.append(tzBack, tzMid, tzFwd);
+      const overlay = document.createElement('div'); overlay.className = 'overlay';
+      overlay.setAttribute('role','toolbar'); overlay.setAttribute('aria-label','Deck controls');
+      overlay.innerHTML = `
+        <button class="btn prev" type="button" aria-label="Previous slide" title="Previous (←)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+        </button>
+        <span class="count" aria-live="polite"><span class="current">1</span><span class="sep">/</span><span class="total">1</span></span>
+        <button class="btn next" type="button" aria-label="Next slide" title="Next (→)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+        </button>
+        <span class="divider"></span>
+        <button class="btn reset" type="button" aria-label="Reset to first slide" title="Reset (R)">Reset<span class="kbd">R</span></button>
+      `;
+      overlay.querySelector('.prev').addEventListener('click', () => this._go(this._index - 1, 'click'));
+      overlay.querySelector('.next').addEventListener('click', () => this._go(this._index + 1, 'click'));
+      overlay.querySelector('.reset').addEventListener('click', () => this._go(0, 'click'));
+      this._root.append(style, stage, tapzones, overlay);
+      this._canvas = canvas; this._slot = slot; this._overlay = overlay;
+      this._countEl = overlay.querySelector('.current'); this._totalEl = overlay.querySelector('.total');
+    }
+    _syncPrintPageRule() {
+      const id = 'deck-stage-print-page';
+      let tag = document.getElementById(id);
+      if (!tag) { tag = document.createElement('style'); tag.id = id; document.head.appendChild(tag); }
+      tag.textContent = '@page { size: ' + this.designWidth + 'px ' + this.designHeight + 'px; margin: 0; } ' +
+        '@media print { html, body { margin: 0 !important; padding: 0 !important; background: none !important; overflow: visible !important; height: auto !important; } ' +
+        '* { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }';
+    }
+    _onSlotChange() { this._collectSlides(); this._restoreIndex(); this._applyIndex({ showOverlay: false, broadcast: true, reason: 'init' }); this._fit(); }
+    _collectSlides() {
+      const assigned = this._slot.assignedElements({ flatten: true });
+      this._slides = assigned.filter(el => el.tagName !== 'TEMPLATE' && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
+      this._slides.forEach((slide, i) => {
+        let label = slide.getAttribute('data-label') || 'Slide';
+        slide.setAttribute('data-screen-label', `${pad2(i+1)} ${label}`);
+        slide.setAttribute('data-deck-slide', String(i));
+      });
+      if (this._totalEl) this._totalEl.textContent = String(this._slides.length || 1);
+      if (this._index >= this._slides.length) this._index = Math.max(0, this._slides.length - 1);
+    }
+    _loadNotes() {
+      const tag = document.getElementById('speaker-notes');
+      if (!tag) { this._notes = []; return; }
+      try { const p = JSON.parse(tag.textContent || '[]'); if (Array.isArray(p)) this._notes = p; } catch(e) { this._notes = []; }
+    }
+    _restoreIndex() {
+      try { const r = localStorage.getItem(this._storageKey); if (r != null) { const n = parseInt(r,10); if (Number.isFinite(n) && n >= 0 && n < this._slides.length) this._index = n; } } catch(e) {}
+    }
+    _persistIndex() { try { localStorage.setItem(this._storageKey, String(this._index)); } catch(e) {} }
+    _applyIndex({ showOverlay = true, broadcast = true, reason = 'init' } = {}) {
+      if (!this._slides.length) return;
+      const prev = this._prevIndex == null ? -1 : this._prevIndex;
+      this._slides.forEach((s, i) => { if (i === this._index) s.setAttribute('data-deck-active',''); else s.removeAttribute('data-deck-active'); });
+      if (this._countEl) this._countEl.textContent = String(this._index + 1);
+      this._persistIndex();
+      if (broadcast) { try { window.postMessage({ slideIndexChanged: this._index }, '*'); } catch(e) {} }
+      this._prevIndex = this._index;
+      if (showOverlay) this._flashOverlay();
+    }
+    _flashOverlay() {
+      if (!this._overlay) return;
+      this._overlay.setAttribute('data-visible','');
+      if (this._hideTimer) clearTimeout(this._hideTimer);
+      this._hideTimer = setTimeout(() => { this._overlay.removeAttribute('data-visible'); }, OVERLAY_HIDE_MS);
+    }
+    _fit() {
+      if (!this._canvas) return;
+      if (this.hasAttribute('noscale')) { this._canvas.style.transform = 'none'; return; }
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const s = Math.min(vw / this.designWidth, vh / this.designHeight);
+      this._canvas.style.transform = `scale(${s})`;
+    }
+    _onResize() { this._fit(); }
+    _onMouseMove() { this._flashOverlay(); }
+    _onTapBack(e) { e.preventDefault(); this._go(this._index - 1, 'tap'); }
+    _onTapForward(e) { e.preventDefault(); this._go(this._index + 1, 'tap'); }
+    _onKey(e) {
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key; let handled = true;
+      if (key === 'ArrowRight' || key === 'PageDown' || key === ' ' || key === 'Spacebar') this._go(this._index + 1, 'keyboard');
+      else if (key === 'ArrowLeft' || key === 'PageUp') this._go(this._index - 1, 'keyboard');
+      else if (key === 'Home') this._go(0, 'keyboard');
+      else if (key === 'End') this._go(this._slides.length - 1, 'keyboard');
+      else if (key === 'r' || key === 'R') this._go(0, 'keyboard');
+      else if (/^[0-9]$/.test(key)) { const n = key === '0' ? 9 : parseInt(key,10) - 1; if (n < this._slides.length) this._go(n, 'keyboard'); }
+      else handled = false;
+      if (handled) { e.preventDefault(); this._flashOverlay(); }
+    }
+    _go(i, reason = 'api') {
+      if (!this._slides.length) return;
+      const clamped = Math.max(0, Math.min(this._slides.length - 1, i));
+      if (clamped === this._index) { this._flashOverlay(); return; }
+      this._index = clamped;
+      this._applyIndex({ showOverlay: true, broadcast: true, reason });
+    }
+    get index() { return this._index; }
+    get length() { return this._slides.length; }
+    goTo(i) { this._go(i, 'api'); }
+    next() { this._go(this._index + 1, 'api'); }
+    prev() { this._go(this._index - 1, 'api'); }
+    reset() { this._go(0, 'api'); }
+  }
+  if (!customElements.get('deck-stage')) customElements.define('deck-stage', DeckStage);
+})();
+</script>
+<style>
+  :root{
+    --ink: #111110;
+    --ink-2: #2a2a27;
+    --muted: #6a685f;
+    --line: #d9d3c2;
+    --cream: #f2ede2;
+    --cream-2: #e8e1d0;
+    --paper: #faf6ec;
+    --clay: #c26a3f;
+    --navy: #3d5878;
+    --clay-soft: #e8c5b0;
+    --navy-soft: #c9d4e0;
+    --serif: "Instrument Serif", "Times New Roman", serif;
+    --sans: "Inter Tight", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  html,body{margin:0;padding:0;background:#000;color:var(--ink);}
+  section{
+    background: var(--paper);
+    font-family: var(--sans);
+    color: var(--ink);
+    position: relative;
+  }
+
+  /* ─── Slide frame ─────────────────────────────────────── */
+  .frame{
+    padding: 70px 100px 70px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .frame--dark{ background: var(--ink); color: var(--cream); }
+  .frame--dark .clay-bright{ color: #e89464 !important; }
+  .frame--cream{ background: var(--cream); }
+  .frame--cream-2{ background: var(--cream-2); }
+
+  /* ─── Eyebrow ─────────────────────────────────────────── */
+  .eyebrow{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .frame--dark .eyebrow{ color: rgba(242,237,226,0.55); }
+  .eyebrow .dot{
+    display:inline-block;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--clay);
+    margin-right: 14px;
+    vertical-align: middle;
+  }
+  .eyebrow .right{ letter-spacing: 0.08em; }
+
+  /* ─── Headlines ────────────────────────────────────────── */
+  h1.display{
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 168px;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  h1.display em{ font-style: italic; color: var(--clay); }
+  h2.title{
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 108px;
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  h2.title em{ font-style: italic; color: var(--clay); }
+  h3.sub{
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 32px;
+    color: var(--muted);
+    letter-spacing: 0;
+    line-height: 1.3;
+    margin: 0;
+    max-width: 1100px;
+  }
+  .frame--dark h3.sub{ color: rgba(242,237,226,0.7); }
+  .body{
+    font-family: var(--sans);
+    font-size: 28px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+
+  /* ─── Footer ───────────────────────────────────────────── */
+  .footer{
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .frame--dark .footer{ color: rgba(242,237,226,0.45); border-color: rgba(242,237,226,0.15); }
+
+  .spacer{ flex: 1; }
+
+  /* ─── Chips ────────────────────────────────────────────── */
+  .chip{
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .chip--clay{ color: var(--clay); }
+  .chip--navy{ color: var(--navy); }
+
+  /* ─── Utility ──────────────────────────────────────────── */
+  .rule{ height:1px; background: var(--line); width:100%; }
+  .rule-dark{ height:1px; background: rgba(242,237,226,0.18); width:100%; }
+
+  /* ════════════════════════════════════════════════════════
+     SLIDE-SPECIFIC STYLES
+     ════════════════════════════════════════════════════════ */
+
+  /* Slide 1 — Title */
+  .s1-top{ display:flex; justify-content: space-between; align-items: flex-start; }
+  .s1-mark{
+    font-family: var(--mono); font-size: 14px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .s1-mark .bar{ display:block; width:48px; height:2px; background: var(--clay); margin-bottom: 14px; }
+  .s1-main{ display: flex; flex-direction: column; justify-content: flex-end; flex: 1; }
+  .s1-meta{
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px;
+    margin-top: 72px; padding-top: 36px; border-top: 1px solid var(--line);
+  }
+  .s1-meta .k{ font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom:10px;}
+  .s1-meta .v{ font-family: var(--sans); font-size: 22px; color: var(--ink); font-weight: 500; }
+
+  /* Slide 2 — Macro transition */
+  .s2-split{
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 100px;
+    flex: 1; align-items: stretch; margin-top: 48px;
+  }
+  .s2-col h4{
+    font-family: var(--mono); font-size: 14px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 24px 0; font-weight: 500;
+  }
+  .s2-phase{
+    font-family: var(--serif); font-size: 76px; line-height: 1;
+    letter-spacing: -0.02em; margin: 0 0 28px 0;
+  }
+  .s2-phase.old{ color: var(--ink-2); }
+  .s2-phase.new{ color: var(--clay); font-style: italic; }
+  .s2-col p{ font-size: 24px; line-height: 1.5; color: var(--ink-2); max-width: 640px; }
+  .s2-indicators{
+    margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .s2-ind{ background: var(--paper); padding: 22px 20px; }
+  .s2-ind .lbl{ font-family: var(--mono); font-size: 13px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .s2-ind .val{ font-family: var(--serif); font-size: 38px; margin-top: 6px; letter-spacing: -0.01em; }
+  .s2-ind .val.up{ color: var(--clay); }
+  .s2-ind .val.down{ color: var(--navy); }
+
+  /* Slide 3 — Legislative timeline */
+  .s3-wrap{ margin-top: 72px; flex:1; display:flex; flex-direction:column; justify-content:center;}
+  .s3-track{ position: relative; padding: 80px 0 60px; }
+  .s3-line{ position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+  .s3-nodes{ display: grid; grid-template-columns: repeat(5, 1fr); position: relative; gap: 32px; }
+  .s3-node{ display: flex; flex-direction: column; align-items: flex-start; position: relative; padding: 0 12px 0 0; }
+  .s3-year{
+    font-family: var(--serif); font-size: 72px; line-height: 1;
+    letter-spacing: -0.02em; color: var(--ink); white-space: nowrap;
+  }
+  .s3-node .dot{
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--ink); margin: 24px 0; outline: 6px solid var(--paper);
+  }
+  .s3-node.accent .dot{ background: var(--clay); }
+  .s3-node.accent .s3-year{ color: var(--clay); font-style: italic; }
+  .s3-label{
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
+  .s3-desc{ font-size: 20px; line-height: 1.45; color: var(--ink-2); max-width: 290px; }
+
+  /* Slide 4 — Two regimes */
+  .s4-compare{
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    flex: 1; margin-top: 56px; background: var(--line);
+  }
+  .s4-card{
+    background: var(--paper); padding: 40px 48px 40px;
+    display: flex; flex-direction: column; gap: 18px; position: relative;
+  }
+  .s4-card.new{ background: var(--cream-2); }
+  .s4-card .marker{ font-family: var(--mono); font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; }
+  .s4-card.old .marker{ color: var(--navy); }
+  .s4-card.new .marker{ color: var(--clay); }
+  .s4-card h3{
+    font-family: var(--serif); font-size: 56px; line-height: 1;
+    letter-spacing: -0.02em; margin: 0; font-weight: 400;
+  }
+  .s4-card.new h3{ font-style: italic; }
+  .s4-card .tag{ font-size: 20px; color: var(--ink-2); max-width: 520px; line-height: 1.4;}
+  .s4-attrs{
+    display: grid; grid-template-columns: 1fr; gap: 0;
+    margin-top: 12px; border-top: 1px solid rgba(17,17,16,0.12);
+  }
+  .s4-attr{
+    display: grid; grid-template-columns: 150px 1fr; padding: 12px 0;
+    border-bottom: 1px solid rgba(17,17,16,0.12); font-size: 19px;
+    align-items: baseline; gap: 24px;
+  }
+  .s4-attr .k{ font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .s4-attr .v{ color: var(--ink); line-height: 1.45; }
+
+  /* Slide 5 — Math low/mid income */
+  .s5-body{
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 80px;
+    flex: 1; margin-top: 32px; min-height: 0;
+  }
+  .s5-chart{ display: flex; flex-direction: column; justify-content: center; }
+  .s5-bars{ display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: end; padding: 24px 0 0; }
+  .s5-group{ display:flex; flex-direction: column; align-items: stretch; }
+  .s5-group-title{
+    font-family: var(--mono); font-size: 14px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  }
+  .s5-group-income{
+    font-family: var(--serif); font-size: 40px; line-height: 1;
+    margin-bottom: 18px; letter-spacing: -0.01em;
+  }
+  .s5-barset{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; }
+  .s5-bar{
+    display: flex; flex-direction: column; align-items: stretch;
+    justify-content: flex-end; position: relative;
+  }
+  .s5-bar .fill{ width: 100%; border-radius: 2px 2px 0 0; min-height: 4px; }
+  .s5-bar.old .fill{ background: var(--navy); }
+  .s5-bar.new .fill{ background: var(--clay); }
+  .s5-bar .amt{
+    font-family: var(--serif); font-size: 30px; line-height: 1;
+    letter-spacing: -0.01em; margin-bottom: 10px; white-space: nowrap;
+  }
+  .s5-bar .lbl{
+    font-family: var(--mono); font-size: 14px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-top: 12px; text-align: center;
+  }
+  .s5-delta{
+    display: inline-flex; align-items: baseline; gap: 10px;
+    background: var(--clay); color: var(--paper); padding: 5px 12px;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-top: 14px; align-self: flex-start; border-radius: 2px;
+  }
+  .s5-right{ display:flex; flex-direction:column; gap: 16px; justify-content: center; }
+  .s5-stat{
+    display: flex; flex-direction: column; padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .s5-stat:last-child{ border-bottom: 1px solid var(--line); }
+  .s5-stat .n{ font-family: var(--serif); font-size: 56px; line-height:1; letter-spacing: -0.02em; }
+  .s5-stat .n em{ color: var(--clay); font-style: italic; }
+  .s5-stat .d{ font-size: 20px; color: var(--ink-2); margin-top: 10px; max-width: 520px; line-height: 1.4;}
+
+  /* Slide 6 — break-even */
+  .s6-chart{
+    margin-top: 48px; flex: 1; display: grid;
+    grid-template-columns: 1.3fr 1fr; gap: 80px;
+  }
+  .s6-viz{ position: relative; display:flex; align-items: center; justify-content: center; }
+  .s6-viz svg{ width:100%; height:auto; max-height: 560px; }
+  .s6-side{ display:flex; flex-direction:column; justify-content:center; gap: 32px; }
+  .s6-rule-card{
+    border: 1px solid var(--line); padding: 32px 32px 36px; background: var(--paper);
+  }
+  .s6-rule-card .k{ font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--clay); }
+  .s6-rule-card .thresh{
+    font-family: var(--serif); font-size: 88px; line-height:1;
+    letter-spacing: -0.02em; margin: 14px 0 10px;
+  }
+  .s6-rule-card .note{ font-size: 22px; color: var(--ink-2); line-height: 1.4; }
+  .s6-rows{ display: flex; flex-direction: column; }
+  .s6-row{
+    display: grid; grid-template-columns: 140px 1fr 180px; align-items: center;
+    padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 19px;
+  }
+  .s6-row .ded{ font-family: var(--mono); font-weight: 500; }
+  .s6-row .opt{ text-align: right; font-family: var(--mono); font-size: 12px; letter-spacing:0.1em; text-transform: uppercase; line-height: 1.3; }
+  .s6-row .opt.new{ color: var(--clay); }
+  .s6-row .opt.old{ color: var(--navy); }
+
+  /* Slide 7 — behavioral paradox */
+  .s7-body{
+    display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 120px;
+    flex: 1; margin-top: 40px; align-items: center; min-height: 0;
+  }
+  .s7-quote{
+    font-family: var(--serif); font-size: 56px; line-height: 1.08;
+    letter-spacing: -0.015em; color: var(--cream); font-style: italic; max-width: 100%;
+  }
+  .s7-quote .mark{ color: #e89464; font-style: italic; }
+  .s7-attribution{
+    margin-top: 48px; font-family: var(--mono); font-size: 13px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: rgba(242,237,226,0.55);
+  }
+  .s7-data{ display:flex; flex-direction: column; gap: 20px; }
+  .s7-stat{
+    display: grid; grid-template-columns: 220px 1fr; gap: 28px;
+    align-items: baseline; border-bottom: 1px solid rgba(242,237,226,0.18); padding-bottom: 18px;
+  }
+  .s7-stat:last-child{ border-bottom: none; padding-bottom: 0;}
+  .s7-stat .pct{
+    font-family: var(--serif); font-size: 84px; line-height: 1;
+    letter-spacing: -0.02em; color: var(--cream);
+  }
+  .s7-stat .pct em{ color: #e89464; font-style: italic; }
+  .s7-stat .desc{ color: rgba(242,237,226,0.8); font-size: 20px; line-height: 1.4;}
+  .s7-stat .desc strong{ color: var(--cream); font-weight: 500; }
+
+  /* Slide 8 — demographic divide */
+  .s8-grid{
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px;
+    background: var(--line); margin-top: 48px; flex: 1;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .s8-cell{
+    background: var(--paper); padding: 36px 28px 32px;
+    display: flex; flex-direction: column; gap: 14px; position: relative;
+  }
+  .s8-cell .cohort{
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .s8-cell .age{
+    font-family: var(--serif); font-size: 60px; line-height: 1; letter-spacing: -0.02em;
+  }
+  .s8-cell .pct{
+    font-family: var(--mono); font-size: 16px; color: var(--ink);
+    letter-spacing: 0.05em; font-weight: 500;
+  }
+  .s8-cell .verdict{
+    margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .s8-cell .verdict .k{ font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .s8-cell .verdict .v{ font-family: var(--serif); font-size: 26px; line-height: 1.1; }
+  .s8-cell.new .verdict .v{ color: var(--clay); font-style: italic; }
+  .s8-cell.old .verdict .v{ color: var(--navy); font-style: italic; }
+  .s8-foot{
+    margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 40px; padding-top: 22px;
+  }
+  .s8-foot .f{ font-size: 20px; color: var(--ink-2); line-height: 1.4;}
+  .s8-foot .f .n{
+    font-family: var(--serif); font-size: 44px; line-height: 1;
+    letter-spacing: -0.02em; display: block; margin-bottom: 6px; color: var(--ink);
+  }
+  .s8-foot .f .n em{ color: var(--clay); font-style: italic; }
+
+  /* Slide 9 — macro risks */
+  .s9-body{
+    display: grid; grid-template-columns: 1fr 1fr; gap: 100px;
+    flex: 1; margin-top: 60px;
+  }
+  .s9-col h4{
+    font-family: var(--mono); font-size: 14px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 16px 0; font-weight: 500;
+  }
+  .s9-col h4.pos{ color: var(--clay); }
+  .s9-col h4.risk{ color: var(--navy); }
+  .s9-headline{
+    font-family: var(--serif); font-size: 56px; line-height: 1.05;
+    letter-spacing: -0.015em; margin: 0 0 32px 0;
+  }
+  .s9-list{ margin: 0; padding: 0; list-style: none; }
+  .s9-list li{
+    font-size: 22px; line-height: 1.5; color: var(--ink-2); padding: 16px 0;
+    border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: baseline;
+  }
+  .s9-list li:last-child{ border-bottom: 1px solid var(--line); }
+  .s9-list li .n{ font-family: var(--mono); font-size: 14px; color: var(--muted); letter-spacing: 0.08em; }
+  .s9-list li strong{ color: var(--ink); font-weight: 500; }
+  .s9-figure{ margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .s9-figure .big{
+    font-family: var(--serif); font-size: 72px; line-height:1;
+    letter-spacing: -0.02em; color: var(--clay); font-style: italic;
+  }
+  .s9-figure .cap{
+    font-size: 18px; color: var(--ink-2); line-height: 1.4; max-width: 320px;
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* Slide 10 — recommendations */
+  .s10-list{
+    margin-top: 48px; flex: 1; display: flex; flex-direction: column;
+    border-top: 1px solid rgba(242,237,226,0.18);
+  }
+  .s10-row{
+    display: grid; grid-template-columns: 72px 340px 1fr 1fr;
+    align-items: baseline; padding: 30px 0;
+    border-bottom: 1px solid rgba(242,237,226,0.18); gap: 40px;
+  }
+  .s10-row .n{ font-family: var(--mono); font-size: 18px; color: rgba(242,237,226,0.45); letter-spacing: 0.08em; }
+  .s10-row .stake{
+    font-family: var(--serif); font-size: 40px; line-height: 1.05;
+    letter-spacing: -0.01em; color: var(--cream);
+  }
+  .s10-row .stake em{ color: #e89464; font-style: italic; }
+  .s10-row .action{ font-size: 22px; color: rgba(242,237,226,0.85); line-height: 1.4; }
+  .s10-row .outcome{
+    font-family: var(--mono); font-size: 14px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: rgba(242,237,226,0.55); line-height: 1.5;
+  }
+  .s10-head{
+    display: grid; grid-template-columns: 72px 340px 1fr 1fr; gap: 40px;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(242,237,226,0.55); padding-bottom: 14px;
+  }
+
+  .inr::before{ content: '₹'; }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+  "Welcome. Today we're unpacking a comparative study of India's Old versus New Income Tax regimes — not just as a tax exercise, but as a window into how the Indian state is re-engineering household behavior. The paradigm is shifting from forced savings to unencumbered consumption, and the story underneath is as much behavioral as it is financial.",
+  "For decades, the Indian tax code was a blunt instrument for forced savings — channeling household capital into Provident Funds, insurance, and government debt through punitive non-investment penalties. As capital markets matured, that coercion became obsolete. The New Regime is a deliberate pivot: strip deductions, cut rates, and let liquidity flow directly to FMCG, autos, real estate, and digital services. Economists project up to a 0.6 percent GDP lift from consumption reform alone.",
+  "The legislative arc is worth understanding. From the 1961 Act's deduction-heavy architecture, to the 2020 introduction of the dual regime under Section 115BAC, to the 2023 rebate enhancement and the streamlined 2025 Act taking effect April 1, 2026 — the direction is unmistakable. Chapter VI-A's exhaustive deduction menu is being collapsed into a low-friction, low-rate default.",
+  "The structural choice is stark. The Old Regime trades lower nominal rates for an exhaustive deduction menu — 80C, 80D, HRA, home loan interest — built for taxpayers who can and will lock capital away. The New Regime strips the deductions, but slashes marginal rates, widens slabs, and offers a 75,000-rupee standard deduction and a 7-lakh rebate ceiling. One optimizes for wealth shielding; the other optimizes for liquidity and speed.",
+  "The math is unambiguous for low and mid earners. At 7.75 lakh salary, the Old Regime costs 49,400 rupees; the New Regime costs zero — a complete write-off through the 87A rebate. At 16 lakh, the Old Regime extracts nearly 3 lakh in tax; the New Regime extracts 1.47 lakh. For business owners at 7.75 lakh, the saving is 39,000 rupees — over half the liability vanishes. Unless you hold heavy legacy investments, the New Regime dominates.",
+  "But the story inverts above a threshold. The break-even point scales linearly with deductions: at zero deductions, New Regime wins at any income; at 1.5 lakh of deductions the pivot is 8.5 lakh of gross income; at 2 lakh it's 12.25 lakh. The golden rule for the 30 percent bracket: if your combined deductions — housing interest, HRA, statutory investments, excluding standard deduction — exceed 8 lakh rupees, the Old Regime mathematically wins. Below that, the New Regime does.",
+  "Here's the finding that makes this research interesting. In the Ahmedabad survey of 118 respondents, 62.5% actively file under the New Regime — but 60.7% believe the Old Regime offers better legal protection, and 52.1% believe it's better for long-term wealth. Taxpayers are actively trading long-term security for short-term liquidity and filing simplicity. And only 17 of 118 respondents used their own math to decide — most rely on 'simplicity' as a proxy.",
+  "T-tests confirm that raw income and financial literacy are surprisingly poor predictors of regime choice. Age and occupation dominate. Under-35s and the self-employed lean hard into the New Regime — no mature deduction portfolios to protect. The 36-to-50 cohort anchors to the Old Regime, shielding home loans, ELSS and insurance. Nearly 20% of Nashik respondents who switched actually saw their tax bill rise — the forfeited deductions outpaced the rate cut.",
+  "The macro bet is that liquidity will flow into productive equity and mutual funds, not transient retail consumption. That's unproven. The real risk is a multi-year decline in gross domestic household savings if consumption dominates. The opportunity is a demand-side stimulus that compounds with GST rationalization — some estimates put it at 0.6 percent of GDP. The next five to ten years will settle which force wins.",
+  "Four recommendations. Individual taxpayers: run the break-even math before filing — don't drift on status-quo bias. Employers: embed dynamic tax calculators in payroll portals so younger staff understand the zero-deduction benefit. The Ministry of Finance: targeted financial literacy campaigns in Tier-2 and Tier-3 cities. Tax consultants: pivot from mere compliance filing to holistic planning — help clients redeploy freed-up capital into market-linked assets. The regime architecture is changing; the advisory profession has to change with it."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- ============ SLIDE 1 ============ -->
+  <section data-label="Title" class="frame">
+    <div class="s1-top">
+      <div class="s1-mark">
+        <span class="bar"></span>
+        A Comparative Study · April 2026
+      </div>
+      <div class="s1-mark" style="text-align:right">
+        <span class="bar" style="margin-left:auto"></span>
+        Department of Commerce<br>Adamas University
+      </div>
+    </div>
+
+    <div class="s1-main">
+      <div class="chip chip--clay" style="margin-bottom: 40px;">Chapter 00 / Paradigm</div>
+      <h1 class="display">Old &amp; <em>New</em><br>Income Tax<br>Regime in India.</h1>
+      <h3 class="sub" style="margin-top: 48px; max-width: 1200px;">Trends, taxpayer preferences, and the behavioral physics of a consumption-led fiscal transition.</h3>
+
+      <div class="s1-meta">
+        <div><div class="k">Author</div><div class="v">Manish Bhandari</div></div>
+        <div><div class="k">Guide</div><div class="v">Dr. Uttiya Basu</div></div>
+        <div><div class="k">Sample</div><div class="v">310 respondents · 3 cities</div></div>
+        <div><div class="k">Horizon</div><div class="v">1961 → 2025 Act</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 ============ -->
+  <section data-label="Macro Transition" class="frame">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 01 · The Macro Transition</span>
+      <span class="right">02 / 10</span>
+    </div>
+
+    <div style="margin-top: 64px;">
+      <h2 class="title">From forced savings<br>to a <em>consumption</em> economy.</h2>
+    </div>
+
+    <div class="s2-split">
+      <div class="s2-col">
+        <h4>The old logic — capital lock-in</h4>
+        <div class="s2-phase old">Coerced savings.</div>
+        <p>For five decades, the Indian state used the tax code as a blunt instrument — routing household capital into Provident Funds, life insurance, and government debt through punitive non-investment penalties.</p>
+      </div>
+
+      <div class="s2-col">
+        <h4>The new logic — demand-side stimulus</h4>
+        <div class="s2-phase new">Liquid demand.</div>
+        <p>With capital markets mature and banking deepened, the state is pivoting: strip deductions, cut rates, and inject disposable income directly into the aspirational middle class.</p>
+
+        <div class="s2-indicators">
+          <div class="s2-ind"><div class="lbl">Disposable income</div><div class="val up">Rises</div></div>
+          <div class="s2-ind"><div class="lbl">Capital lock-in</div><div class="val down">Falls</div></div>
+          <div class="s2-ind"><div class="lbl">Retail spending</div><div class="val up">Rises</div></div>
+          <div class="s2-ind"><div class="lbl">Compliance cost</div><div class="val down">Falls</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" style="margin-top: 60px;">
+      <span>Section 1.5 · Macroeconomic Rationale</span>
+      <span>+0.6% GDP — projected consumption multiplier</span>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3 ============ -->
+  <section data-label="Legislative Evolution" class="frame frame--cream">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 02 · Legislative Evolution</span>
+      <span class="right">03 / 10</span>
+    </div>
+
+    <div style="margin-top: 56px;">
+      <h2 class="title">Sixty-five years of <em>rewriting</em><br>the Indian tax code.</h2>
+    </div>
+
+    <div class="s3-wrap">
+      <div class="s3-track">
+        <div class="s3-line"></div>
+        <div class="s3-nodes">
+
+          <div class="s3-node">
+            <div class="s3-label">Foundation</div>
+            <div class="s3-year">1961</div>
+            <div class="dot"></div>
+            <div class="s3-desc">Income Tax Act consolidates colonial-era statutes into India's master direct-tax framework.</div>
+          </div>
+
+          <div class="s3-node">
+            <div class="s3-label">Chapter VI-A era</div>
+            <div class="s3-year">1985</div>
+            <div class="dot"></div>
+            <div class="s3-desc">Deductions architecture matures — Section 80C becomes the anchor for forced savings policy.</div>
+          </div>
+
+          <div class="s3-node accent">
+            <div class="s3-label">Dual regime</div>
+            <div class="s3-year" style="color:#c26a3f;font-style:italic;">2020</div>
+            <div class="dot"></div>
+            <div class="s3-desc">Section 115BAC introduces the New Regime — optional, lower rates, zero deductions.</div>
+          </div>
+
+          <div class="s3-node accent">
+            <div class="s3-label">Rebate uplift</div>
+            <div class="s3-year" style="color:#c26a3f;font-style:italic;">2023</div>
+            <div class="dot"></div>
+            <div class="s3-desc">Budget extends 87A rebate to ₹7 lakh and adds ₹75,000 standard deduction to the New Regime.</div>
+          </div>
+
+          <div class="s3-node accent">
+            <div class="s3-label">Streamlined act</div>
+            <div class="s3-year" style="color:#c26a3f;font-style:italic;">2025</div>
+            <div class="dot"></div>
+            <div class="s3-desc">New Income Tax Act takes effect 1 April 2026 — New Regime becomes the default filing path.</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Chapter 1 · Reference Tables 1.3 &amp; 1.4</span>
+      <span>§115BAC (Old) → §202 (New)</span>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 ============ -->
+  <section data-label="Structural Choice" class="frame">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 03 · The Structural Choice</span>
+      <span class="right">04 / 10</span>
+    </div>
+
+    <div style="margin-top: 56px;">
+      <h2 class="title">Two regimes.<br>One <em>filing</em> decision.</h2>
+    </div>
+
+    <div class="s4-compare">
+      <div class="s4-card old">
+        <div class="marker">Old Regime · Chapter VI-A</div>
+        <h3>Deduction-<br>heavy.</h3>
+        <div class="tag">Lower nominal rates are traded for an exhaustive deduction menu — built for taxpayers who can legally lock capital away.</div>
+
+        <div class="s4-attrs">
+          <div class="s4-attr"><div class="k">Peak rate</div><div class="v">30% above ₹10 L</div></div>
+          <div class="s4-attr"><div class="k">Std. deduction</div><div class="v">₹50,000</div></div>
+          <div class="s4-attr"><div class="k">Deductions</div><div class="v">80C · 80D · 24(b) · HRA · NPS · Chapter VI-A</div></div>
+          <div class="s4-attr"><div class="k">Friction</div><div class="v">Documentation-intensive · forced 15-year lock-ins</div></div>
+          <div class="s4-attr"><div class="k">Wins for</div><div class="v">Deductions &gt; ₹8 Lakh · mature portfolios</div></div>
+        </div>
+      </div>
+
+      <div class="s4-card new">
+        <div class="marker">New Regime · §115BAC / §202</div>
+        <h3>Low rate, zero<br>friction.</h3>
+        <div class="tag">Deductions are stripped. In exchange: wider slabs, lower marginal rates, and a zero-tax ceiling up to ₹7 Lakh via the 87A rebate.</div>
+
+        <div class="s4-attrs">
+          <div class="s4-attr"><div class="k">Peak rate</div><div class="v">30% above ₹15 L (widened)</div></div>
+          <div class="s4-attr"><div class="k">Std. deduction</div><div class="v">₹75,000</div></div>
+          <div class="s4-attr"><div class="k">Rebate</div><div class="v">87A up to ₹7 Lakh — zero liability</div></div>
+          <div class="s4-attr"><div class="k">Friction</div><div class="v">Zero documentation · default regime from FY 2025–26</div></div>
+          <div class="s4-attr"><div class="k">Wins for</div><div class="v">Under ₹15 L · self-employed · young professionals</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 ============ -->
+  <section data-label="Math Low Mid" class="frame">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 04 · Mathematical Realities · Low / Mid Income</span>
+      <span class="right">05 / 10</span>
+    </div>
+
+    <div style="margin-top: 48px;">
+      <h2 class="title">Under ₹15 Lakh,<br>the New Regime <em>dominates</em>.</h2>
+      <h3 class="sub" style="margin-top:20px;">Case studies 1 &amp; 3 — a salaried earner and a self-employed owner at ₹7.75 Lakh gross.</h3>
+    </div>
+
+    <div class="s5-body">
+      <div class="s5-chart">
+        <div class="s5-bars">
+          <div class="s5-group">
+            <div class="s5-group-title">Case 1 · Salaried</div>
+            <div class="s5-group-income">₹7.75 L gross</div>
+            <div class="s5-barset">
+              <div class="s5-bar old">
+                <div class="amt">₹49,400</div>
+                <div class="fill" style="height: 210px;"></div>
+                <div class="lbl">Old</div>
+              </div>
+              <div class="s5-bar new">
+                <div class="amt">₹0</div>
+                <div class="fill" style="height: 4px;"></div>
+                <div class="lbl">New</div>
+              </div>
+            </div>
+            <span class="s5-delta">₹49,400 saved · 100%</span>
+          </div>
+
+          <div class="s5-group">
+            <div class="s5-group-title">Case 3 · Business</div>
+            <div class="s5-group-income">₹7.75 L gross</div>
+            <div class="s5-barset">
+              <div class="s5-bar old">
+                <div class="amt">₹64,375</div>
+                <div class="fill" style="height: 210px;"></div>
+                <div class="lbl">Old</div>
+              </div>
+              <div class="s5-bar new">
+                <div class="amt">₹25,000</div>
+                <div class="fill" style="height: 82px;"></div>
+                <div class="lbl">New</div>
+              </div>
+            </div>
+            <span class="s5-delta">₹39,375 saved · 61%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s5-right">
+        <div class="s5-stat">
+          <div class="n"><em>100%</em> cut</div>
+          <div class="d">Salaried earners at ₹7.75 L hit <strong>zero liability</strong> under the 87A rebate and ₹75,000 standard deduction.</div>
+        </div>
+        <div class="s5-stat">
+          <div class="n"><em>₹1.5 L</em> saved</div>
+          <div class="d">Even at ₹16 L salaried, the New Regime drops liability from <strong>₹2.99 L → ₹1.47 L</strong> — a ~51% reduction.</div>
+        </div>
+        <div class="s5-stat">
+          <div class="n"><em>½</em> the tax</div>
+          <div class="d">Business owners at ₹7.75 L cut their liability by more than half — without locking capital into 80C instruments.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" style="margin-top: 36px;">
+      <span>Ref: Tables 5.1 &amp; 5.3 · Section 5.1</span>
+      <span>Assumes baseline ₹50,000 under 80C · standard deductions applied</span>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6 ============ -->
+  <section data-label="Break Even" class="frame frame--cream-2">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 05 · Mathematical Realities · High Net-Worth</span>
+      <span class="right">06 / 10</span>
+    </div>
+
+    <div style="margin-top: 48px;">
+      <h2 class="title">The Old Regime wins —<br>above <em>₹8 Lakh</em> of deductions.</h2>
+    </div>
+
+    <div class="s6-chart">
+      <!-- Left: linear break-even table -->
+      <div>
+        <div class="chip" style="margin-bottom: 20px;">Break-even · Deductions → Gross Income pivot</div>
+        <div class="s6-rows">
+          <div class="s6-row"><div class="ded">₹0</div><div>No deductions claimed</div><div class="opt new">New · any income</div></div>
+          <div class="s6-row"><div class="ded">₹50,000</div><div>Minimal 80C</div><div class="opt new">New · up to ₹6 L</div></div>
+          <div class="s6-row"><div class="ded">₹1,00,000</div><div>Partial 80C + std.</div><div class="opt new">New · up to ₹7 L</div></div>
+          <div class="s6-row" style="background: rgba(0,0,0,0.03);"><div class="ded">₹1,50,000</div><div>Max 80C limit</div><div class="opt old">Old · above ₹8.5 L</div></div>
+          <div class="s6-row" style="background: rgba(0,0,0,0.03);"><div class="ded">₹2,00,000</div><div>80C + Standard Deduction</div><div class="opt old">Old · above ₹12.25 L</div></div>
+          <div class="s6-row" style="background: rgba(0,0,0,0.06);"><div class="ded">₹2,50,000</div><div>80C + SD + NPS</div><div class="opt old">Old · above ₹15 L</div></div>
+          <div class="s6-row" style="background: rgba(0,0,0,0.06);"><div class="ded">&gt; ₹2,50,000</div><div>Heavy legacy portfolio</div><div class="opt old">Old · any income</div></div>
+        </div>
+      </div>
+
+      <!-- Right: golden rule card -->
+      <div class="s6-side">
+        <div class="s6-rule-card">
+          <div class="k">The Golden Rule · 30% bracket</div>
+          <div class="thresh">₹8,00,000</div>
+          <div class="note">For taxpayers earning above ₹24.75 Lakh, the New Regime is beneficial <strong>only if</strong> total exemptions and deductions (excluding the standard deduction) fall below this threshold.</div>
+        </div>
+
+        <div style="font-size: 22px; line-height: 1.5; color: var(--ink-2);">
+          Above ₹8 L in combined housing interest, HRA, and statutory investments, the Old Regime mathematically guarantees a lower tax payout. Below it, the New Regime wins — decisively.
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" style="margin-top: 36px;">
+      <span>Ref: Table 5.5 · Section 5.2</span>
+      <span>Thresholds scale linearly with eligible deductions</span>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7 ============ -->
+  <section data-label="Behavioral Paradox" class="frame frame--dark">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 06 · The Behavioral Paradox</span>
+      <span class="right">07 / 10</span>
+    </div>
+
+    <div style="margin-top: 48px;">
+      <h2 class="title" style="color: var(--cream);">The filed regime is not<br>the <em>trusted</em> regime.</h2>
+    </div>
+
+    <div class="s7-body">
+      <div>
+        <div class="s7-quote">
+          Taxpayers file under the <span class="mark">New</span><br>
+          for liquidity — yet trust the<br>
+          <span class="mark">Old</span> to protect their wealth.
+        </div>
+        <div class="s7-attribution" style="margin-top: 32px;">Ahmedabad Survey · n = 118 · Section 5.4</div>
+      </div>
+
+      <div class="s7-data">
+        <div class="s7-stat">
+          <div class="pct"><em>62.5%</em></div>
+          <div class="desc"><strong>File under the New Regime</strong> today — drawn by lower rates and filing simplicity.</div>
+        </div>
+        <div class="s7-stat">
+          <div class="pct">60.7%</div>
+          <div class="desc">Believe the <strong>Old Regime</strong> offers superior legal protection.</div>
+        </div>
+        <div class="s7-stat">
+          <div class="pct">52.1%</div>
+          <div class="desc">Trust the <strong>Old Regime</strong> for long-term wealth planning.</div>
+        </div>
+        <div class="s7-stat">
+          <div class="pct"><em>17 / 118</em></div>
+          <div class="desc">Used their <strong>own mathematical calculation</strong> to decide. The rest outsourced, or defaulted to "simplicity."</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8 ============ -->
+  <section data-label="Demographic Divide" class="frame">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 07 · The Demographic Divide</span>
+      <span class="right">08 / 10</span>
+    </div>
+
+    <div style="margin-top: 48px;">
+      <h2 class="title">Age and occupation —<br>not literacy — <em>decide</em>.</h2>
+      <h3 class="sub" style="margin-top:20px;">T-test (p = 0.449) confirms income is a poor predictor. Cohort profile dominates. Nashik Survey · n = 102.</h3>
+    </div>
+
+    <div class="s8-grid">
+      <div class="s8-cell new">
+        <div class="cohort">Young Professionals</div>
+        <div class="age">18–35</div>
+        <div class="pct">57.8% of sample</div>
+        <div class="verdict">
+          <div class="k">Prefers</div>
+          <div class="v">New Regime</div>
+        </div>
+      </div>
+
+      <div class="s8-cell old">
+        <div class="cohort">Mid-Career</div>
+        <div class="age">36–50</div>
+        <div class="pct">23.5% of sample</div>
+        <div class="verdict">
+          <div class="k">Prefers</div>
+          <div class="v">Old Regime</div>
+        </div>
+      </div>
+
+      <div class="s8-cell new">
+        <div class="cohort">Self-Employed</div>
+        <div class="age" style="font-size: 48px; padding-top: 8px;">Business<br>owners</div>
+        <div class="pct">Dominant in under-35 cohort</div>
+        <div class="verdict">
+          <div class="k">Prefers</div>
+          <div class="v">New Regime</div>
+        </div>
+      </div>
+
+      <div class="s8-cell old">
+        <div class="cohort">HNI · Deductions &gt; ₹8 L</div>
+        <div class="age" style="font-size: 48px; padding-top: 8px;">Established<br>portfolios</div>
+        <div class="pct">75th percentile · ₹21 L+</div>
+        <div class="verdict">
+          <div class="k">Prefers</div>
+          <div class="v">Old Regime</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s8-foot">
+      <div class="f"><span class="n"><em>45.10%</em></span>of Nashik respondents saw their tax liability fall after switching.</div>
+      <div class="f"><span class="n">~20%</span>actually saw their liability <em>rise</em> — deduction loss outpaced rate cut.</div>
+      <div class="f"><span class="n">p = 0.449</span>T-test on income: statistically no difference in earnings between Old and New filers.</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9 ============ -->
+  <section data-label="Macro Risks" class="frame frame--cream">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 08 · Macroeconomic Risks &amp; Realities</span>
+      <span class="right">09 / 10</span>
+    </div>
+
+    <div style="margin-top: 56px;">
+      <h2 class="title">A demand-side bet<br>with a <em>savings</em> risk.</h2>
+    </div>
+
+    <div class="s9-body">
+      <div class="s9-col">
+        <h4 class="pos">Upside · Demand-side ignition</h4>
+        <div class="s9-headline">Liquidity flows to FMCG, autos, real estate, digital.</div>
+        <ul class="s9-list">
+          <li><span class="n">01</span><span><strong>Consumption multiplier.</strong> Middle-class disposable income rises; retail velocity accelerates.</span></li>
+          <li><span class="n">02</span><span><strong>Compliance drag falls.</strong> Zero-documentation filing reduces deadweight loss across the system.</span></li>
+          <li><span class="n">03</span><span><strong>GST tandem effect.</strong> Rate rationalization compounds the stimulus.</span></li>
+        </ul>
+        <div class="s9-figure">
+          <div class="big">+0.6%</div>
+          <div class="cap">Projected GDP lift from consumption reform alone.</div>
+        </div>
+      </div>
+
+      <div class="s9-col">
+        <h4 class="risk">Risk · Forced-savings unwind</h4>
+        <div class="s9-headline">Will freed capital fund equity — or evaporate in consumption?</div>
+        <ul class="s9-list">
+          <li><span class="n">01</span><span><strong>Gross household savings.</strong> Multi-year decline if consumption dominates over market-linked deployment.</span></li>
+          <li><span class="n">02</span><span><strong>Insurance &amp; PF flows.</strong> Statutory pipelines into long-term capital thin out.</span></li>
+          <li><span class="n">03</span><span><strong>Equity orientation assumption.</strong> The policy bets on organic investment — unproven at scale.</span></li>
+        </ul>
+        <div class="s9-figure">
+          <div class="big" style="color: var(--navy); font-style: italic;">5–10 yrs</div>
+          <div class="cap">Window before the savings-vs-consumption verdict becomes empirically visible.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10 ============ -->
+  <section data-label="Recommendations" class="frame frame--dark">
+    <div class="eyebrow">
+      <span><span class="dot"></span>Chapter 09 · Strategic Recommendations</span>
+      <span class="right">10 / 10</span>
+    </div>
+
+    <div style="margin-top: 48px;">
+      <h2 class="title" style="color: var(--cream);">Four moves for an <em>architecture</em><br>in transition.</h2>
+    </div>
+
+    <div class="s10-list">
+      <div class="s10-head">
+        <div>№</div>
+        <div>Stakeholder</div>
+        <div>Strategic move</div>
+        <div>Intended outcome</div>
+      </div>
+
+      <div class="s10-row">
+        <div class="n">01</div>
+        <div class="stake">Individual<br><em>Taxpayers</em></div>
+        <div class="action">Run a strict mathematical break-even before filing. Cross the ₹8 L deduction threshold? Old. Otherwise? New.</div>
+        <div class="outcome">Avoid status-quo bias · Minimize cash outflow</div>
+      </div>
+
+      <div class="s10-row">
+        <div class="n">02</div>
+        <div class="stake">Employers &amp;<br><em>Payroll</em></div>
+        <div class="action">Integrate dynamic regime calculators into employee portals and onboarding.</div>
+        <div class="outcome">Help young workforce capture zero-deduction benefit</div>
+      </div>
+
+      <div class="s10-row">
+        <div class="n">03</div>
+        <div class="stake">Ministry of<br><em>Finance</em></div>
+        <div class="action">Launch targeted financial literacy campaigns in Tier-2 and Tier-3 cities ahead of the 2025 Act.</div>
+        <div class="outcome">Bridge policy–comprehension gap</div>
+      </div>
+
+      <div class="s10-row">
+        <div class="n">04</div>
+        <div class="stake">Tax<br><em>Consultants</em></div>
+        <div class="action">Pivot from compliance filing to holistic planning — redeploy freed-up capital into market-linked assets.</div>
+        <div class="outcome">Convert liquidity into productive yield</div>
+      </div>
+    </div>
+  </section>
+
+</deck-stage>
+
+</body>
 </html>
