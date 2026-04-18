@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      const redirectUrl = "https://0bf6f081-0e9c-4610-ac62-aab2cf8452f0.claudeusercontent.com/v1/design/projects/0bf6f081-0e9c-4610-ac62-aab2cf8452f0/serve/Old%20vs%20New%20Tax%20Regime.html?t=826dd4e82936af6b1840750d6d914a7dfc95641431e5002f4732ee997e258fc3.63b73f78-69f8-42b0-ae6c-dfb6b0c48623.5528359e-d761-4d4c-8e35-b9297d176a61.1776543713";
+
+      // Keep both redirect methods but source URL from one variable.
+      const metaRefresh = document.createElement("meta");
+      metaRefresh.httpEquiv = "refresh";
+      metaRefresh.content = `0; url=${redirectUrl}`;
+      document.head.appendChild(metaRefresh);
+
+      window.location.replace(redirectUrl);
+    </script>
+    <title>Redirecting…</title>
+  </head>
+  <body></body>
+</html>
